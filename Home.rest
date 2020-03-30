@@ -1,0 +1,70 @@
+Welcome to the googletrendsapi wiki!
+
+1. Create jenkins with follow Dockerfile
+From docker.io/jenkins/jenkins:lts 
+USER root
+RUN apt-get update -qq \
+    && apt-get install -qqy apt-transport-https ca-certificates curl gnupg2 software-properties-common 
+RUN curl -fsSL https://download.docker.com/linux/debian/gpg | apt-key add -
+RUN add-apt-repository \
+   "deb [arch=amd64] https://download.docker.com/linux/debian \
+   $(lsb_release -cs) \
+   stable"
+RUN apt-get update  -qq \
+    && apt-get install docker-ce=17.12.1~ce-0~debian -y
+RUN usermod -aG docker jenkins
+
+2. Build image as below 
+docker image build -t jenkins-docker .
+
+3. Launch a container
+docker container run -d -p 8080:8080 --name=jenkins-master -v /var/run/docker.sock:/var/run/docker.sock jenkins-docker
+
+4. Login to Jenkins 
+docker exec -it jenkins-master cat /var/jenkins_home/secrets/initialAdminPassword
+
+5. Install plugins recommended plugins and Docker
+
+6. Create free style project by using below Jenkins file
+
+pipeline {
+   agent any
+
+   stages {
+      stage('Hello') {
+         steps {
+            echo 'Hello World'
+            echo "${env.BUILD_NUMBER}"
+         }
+      }
+        stage('checkout'){
+            steps{
+            checkout([$class: 'GitSCM', branches: [[name: '*/master']], doGenerateSubmoduleConfigurations: false, extensions: [], submoduleCfg: [], userRemoteConfigs: [[url: 'https://github.com/narendradotg/googletendsapi']]])
+            }
+        } 
+        stage ("Build image") {
+        // build our docker image
+         steps {
+            script {
+         	     	docker.withServer("unix:///var/run/docker.sock") 
+         	     	{
+        		     myImg = docker.build("gtrends-ng:${env.BUILD_ID}")
+        	    	}
+        	    }
+          }
+
+     }
+     stage ("Launching container") {
+            steps {
+                script {
+                        withDockerContainer(image: "gtrends-ng:${env.BUILD_ID}") 
+                            {
+                                sh 'python --version'    
+                                sh 'python trends.py'
+                            }
+                    }
+             }
+        }
+   } 
+} 
+
