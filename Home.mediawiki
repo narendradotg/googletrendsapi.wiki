@@ -1,18 +1,9 @@
-Welcome to the googletrendsapi wiki!
+1. Run buildjenkins.sh, will get password to login Jenkins.
+2. Update keywords in keywords.py
+3. Go to jenkins directory, create pipline project using jenkins/jenkinsfile
+4. After triggering a build you can find trends results as below
 
-1. Download and rename https://github.com/narendradotg/googletrendsapi/blob/master/jenkenisDockerfile from jenkenisDockerfileto  Dockerfile
-
-2. Build image as below 
-docker image build -t jenkins-docker .
-
-3. Launch a container
-docker container run -d -p 8080:8080 --name=jenkins-master -v /var/run/docker.sock:/var/run/docker.sock jenkins-docker
-
-4. Login to Jenkins as http://<host>:8080
-docker exec -it jenkins-master cat /var/jenkins_home/secrets/initialAdminPassword
-
-5. Install plugins recommended plugins along with Docker
-
-6. Create free style project by using below Jenkins file from https://github.com/narendradotg/googletrendsapi/blob/master/jenkinsfile
-
-7. Build now you can see different stages like building trends image, launching container and execution of trends.
+***************START OF TRENDS FOR KEYWORDS *****************
+KEYWORDS ['red', 'blue']
+(12907, 15437)
+***************END OF TRENDS FOR KEYWORDS *****************
