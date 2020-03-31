@@ -3,7 +3,7 @@
 3. Go to jenkins directory, create pipline project using jenkins/jenkinsfile
 4. After triggering a build you can find trends results as below
 
-***************START OF TRENDS FOR KEYWORDS *****************
+START OF TRENDS FOR KEYWORDS
 KEYWORDS ['red', 'blue']
 (12907, 15437)
-***************END OF TRENDS FOR KEYWORDS *****************
+END OF TRENDS FOR KEYWORDS
